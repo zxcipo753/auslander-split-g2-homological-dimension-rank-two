@@ -1,9 +1,12 @@
 # The split G₂ case of Auslander's conjecture and homological dimension in real rank two
 
-Peiwei Wu and Qian Peng  
-December 27, 2026
+Peiwei Wu and Qian Peng · December 27, 2026 · Version 1.1.0
 
-[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Exact checks](verify.py) · [MIT license](LICENSE)
+[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Lean 4 companion](auslander-split-g2-lean4-l116.tar.xz) · [Exact checks](verify.py) · [Citation](CITATION.cff) · [Checksums](SHA256SUMS.txt) · [MIT license](LICENSE)
+
+[Zenodo concept DOI](https://doi.org/10.5281/zenodo.25669823) · [First release, v1.0.0](https://doi.org/10.5281/zenodo.25669824) · [Repository](https://github.com/zxcipo753/auslander-split-g2-homological-dimension-rank-two)
+
+Version 1.1.0 adds the Lean 4 companion. The paragraph on [page 7](main.pdf#page=7) describes its scope. All theorem statements and proofs are unchanged.
 
 ## Results
 
@@ -21,16 +24,48 @@ Section 2 gives the affine reduction. Lemma 4 proves a sharp bound of three on t
 
 Theorem 1 is independent of arithmeticity. The Zariski-dense case of Corollary 3 uses [Benoist–Miquel](https://doi.org/10.1215/00127094-2019-0082). Corollary 12 also uses [Tomanov's reduction](https://arxiv.org/pdf/1507.08179) and Margulis' first cohomology theorem.
 
-## Reproduction
+## What Lean 4 proves
 
-Run both commands in this directory. The bibliography is part of the LaTeX source. Tectonic may fetch its TeX resources on the first run. The verifier uses only the Python 3 standard library.
+The [L116 archive](auslander-split-g2-lean4-l116.tar.xz) contains a partial formalization (`paper_complete: false`).
+
+- **Lemma 4, infinitesimal bound.** In the six-dimensional matrix algebra of Section 2, `maximum_dimension` proves that the largest dimension of a subalgebra admitting a linear cocycle $u$ with $Xp+u(X)\ne 0$ for every nonzero $X$ in the subalgebra and every $p$ is three.
+- **Lemma 4, equality example.** The theorems `sharp_free` and `sharp_proper` prove that the explicit $\mathbb Z^3$-action on $\mathbb R^7$ is free and properly discontinuous.
+- **Lemma 9, restricted roots.** For $A_2$, $B_2$, $BC_2$ and $G_2$ with positive integral orbit multiplicities, `Restricted.hyperplane_test` assumes $H\ne 0$, $(2\rho-\alpha)(H)=0$ and $\theta(H)=0$. It proves in particular that $m_\alpha=1$.
+
+The paper supplies the Malcev hull argument and derives the two root equations. Lean covers parts of Lemmas 4 and 9. Theorems 1 and 2 and Corollaries 3 and 12 remain outside the formalization.
+
+### Dimension hypothesis in Lemma 4
+
+**P1 clarification for `LEAN_BUNDLE/SCOPE.md`, lines 60–64.** The archived summary omits the dimension hypothesis for `pivot_cases` and `obstruction`. Both require a bracket-closed subspace $S$ of **dimension at least four** ($\dim S\ge 4$). Under these hypotheses, `pivot_cases` proves that at least one of three pivot patterns occurs.
+
+Over a field of characteristic zero, `obstruction` also assumes an ambient linear map $u$ whose restriction to $S$ is a cocycle. It proves that $F$ or $D$ belongs to $S$ and that the corresponding affine vector field has a zero. This point need not be fixed by the whole subalgebra.
+
+The threshold is sharp. On the three-dimensional span of $D,E,F$, take $u(D)=-2e_5/3$, $u(E)=e_4$ and $u(F)=e_3$. The third coordinate of $Fp+u(F)$ is always $1$ and the fifth coordinate of $Dp+u(D)$ is always $-2/3$. Neither field vanishes. The Lean statements in `AuslanderSplitG2/Pivots.lean` and `AuslanderSplitG2/Obstruction.lean` already include the dimension bound.
+
+## Checking the files
+
+Check the distributed files before rebuilding the PDF. From this directory, unpack the archive and verify its contents with the Python standard library.
+
+~~~sh
+shasum -a 256 -c SHA256SUMS.txt
+tar -xJf auslander-split-g2-lean4-l116.tar.xz
+python3 -I -B LEAN_BUNDLE/check_hashes.py
+~~~
+
+The inner check verifies the inventory, file hashes and decompressed export. The manuscript hashes in `LEAN_BUNDLE/verification.json` identify the v1.0.0 reference used for the formalization. [SHA256SUMS.txt](SHA256SUMS.txt) covers the files distributed with v1.1.0.
+
+The archived Linux run used Lean 4.35.0 and covered 20 modules and 174 source theorems. Its `nanoda_bin` log records 24,843 declarations including dependencies and zero errors. The axiom reports list only `propext`, `Classical.choice` and `Quot.sound`. The integrity check above does not replay proofs. The archive's `README.md` describes the separate replay procedure.
+
+## Building the paper and running the exact checks
+
+The bibliography is part of the LaTeX source. Tectonic may fetch its TeX resources on the first run. The verifier uses only the Python 3 standard library.
 
 ~~~sh
 tectonic main.tex
-OMP_NUM_THREADS=1 python3 verify.py
+python3 verify.py
 ~~~
 
-The script checks the Chevalley–Serre relations, the invariant form, the six positive root matrices and all 15 bracket pairs. For equation (3), rational elimination gives rank 11 in 21 variables. The possible central values form the two-dimensional image of $F$. The script checks the two triangular identities inside the Heisenberg ideal by multilinearity and the commuting lifts and coordinate changes in the sharp example. It also tests all 15 pairs of positive roots of split $G_2$ for nonproportionality and all 63 nonempty subsets for nonzero sums.
+The script checks the Chevalley–Serre relations, the invariant form, the six positive root matrices and all 15 bracket pairs. For equation (3), rational elimination gives ranks 11, 11 and 13 for the original system and its two augmentations. The possible central values form the two-dimensional image of $F$. The script evaluates the two triangular identities at binary parameter values on three basis vectors. Multilinearity extends these checks to all parameters. It also checks the commuting lifts and coordinate changes in the sharp example, all 15 pairs of positive roots of split $G_2$ for nonproportionality and all 63 nonempty subsets for nonzero sums.
 
 The proof does not rely on these computations. They do not verify the Malcev hull argument, the geometric and homological steps, the general restricted root argument, or the arbitrary-dimensional application.
 
